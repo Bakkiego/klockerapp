@@ -5,7 +5,7 @@ import 'package:klockerapp/providers/user_provider.dart';
 // Import your screens here
 import 'components/time_management_components/rooster_screen.dart';
 import 'components/time_management_components/attendance_screen.dart';
-import 'components/time_management_components/leave_screen.dart';
+import 'components/time_management_components/leave_hub_screen.dart';
 
 class TimeManagement extends StatelessWidget {
   const TimeManagement({super.key});
@@ -32,8 +32,9 @@ class TimeManagement extends StatelessWidget {
     }
 
     if (userProvider.can('manage_leave_requests')) {
-      myTabs.add(const Tab(text: "Approve Leave"));
-      myScreens.add(LeaveScreen());
+      // Hub: Approve company requests + Request Leave for themselves.
+      myTabs.add(const Tab(text: "Leave"));
+      myScreens.add(const LeaveHubScreen());
     }
 
     // 🚀 THE FIX: If they have NO permissions, show an empty state instead of crashing
