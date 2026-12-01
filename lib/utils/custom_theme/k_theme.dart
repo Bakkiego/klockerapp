@@ -96,6 +96,8 @@ ThemeData buildKTheme({
     brightness: brightness,
     colorScheme: scheme,
     scaffoldBackgroundColor: background,
+    // Primary face is Poppins; fallbacks live on every TextStyle in
+    // KAppTextTheme so glyphs like ₦ still resolve on phones.
     fontFamily: 'Poppins',
     dividerColor: border,
     extensions: [status],

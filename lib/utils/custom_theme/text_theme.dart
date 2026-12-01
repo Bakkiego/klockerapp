@@ -14,96 +14,107 @@ class KAppTextTheme {
 
   static const _font = 'Poppins';
 
-  static const TextTheme textTheme = TextTheme(
-    displayLarge: TextStyle(
+  /// Poppins is Latin-only. Currency symbols such as ₦ (NGN), ₹, ₩ fall
+  /// through to these platform fonts so phones don't render tofu boxes.
+  static const _fallbacks = <String>[
+    'Roboto',
+    'Noto Sans',
+    '.SF UI Text',
+    'Arial Unicode MS',
+    'sans-serif',
+  ];
+
+  static TextStyle _style({
+    required double fontSize,
+    required FontWeight fontWeight,
+    double? letterSpacing,
+    double? height,
+  }) {
+    return TextStyle(
       fontFamily: _font,
+      fontFamilyFallback: _fallbacks,
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      letterSpacing: letterSpacing,
+      height: height,
+    );
+  }
+
+  static final TextTheme textTheme = TextTheme(
+    displayLarge: _style(
       fontSize: 48,
       fontWeight: FontWeight.w900,
       letterSpacing: -1.0,
       height: 1.1,
     ),
-    displayMedium: TextStyle(
-      fontFamily: _font,
+    displayMedium: _style(
       fontSize: 36,
       fontWeight: FontWeight.w800,
       letterSpacing: -0.5,
       height: 1.15,
     ),
-    displaySmall: TextStyle(
-      fontFamily: _font,
+    displaySmall: _style(
       fontSize: 32,
       fontWeight: FontWeight.w700,
       letterSpacing: -0.25,
     ),
 
-    headlineLarge: TextStyle(
-      fontFamily: _font,
+    headlineLarge: _style(
       fontSize: 28,
       fontWeight: FontWeight.bold,
       height: 1.25,
     ),
-    headlineMedium: TextStyle(
-      fontFamily: _font,
+    headlineMedium: _style(
       fontSize: 24,
       fontWeight: FontWeight.w600,
       height: 1.3,
     ),
-    headlineSmall: TextStyle(
-      fontFamily: _font,
+    headlineSmall: _style(
       fontSize: 20,
       fontWeight: FontWeight.w500,
       height: 1.3,
     ),
 
-    titleLarge: TextStyle(
-      fontFamily: _font,
+    titleLarge: _style(
       fontSize: 20,
       fontWeight: FontWeight.bold,
     ),
-    titleMedium: TextStyle(
-      fontFamily: _font,
+    titleMedium: _style(
       fontSize: 16,
       fontWeight: FontWeight.w600,
     ),
-    titleSmall: TextStyle(
-      fontFamily: _font,
+    titleSmall: _style(
       fontSize: 14,
       fontWeight: FontWeight.w600,
     ),
 
-    bodyLarge: TextStyle(
-      fontFamily: _font,
+    bodyLarge: _style(
       fontSize: 16,
       fontWeight: FontWeight.normal,
       height: 1.5,
     ),
-    bodyMedium: TextStyle(
-      fontFamily: _font,
+    bodyMedium: _style(
       fontSize: 14,
       fontWeight: FontWeight.normal,
       height: 1.5,
     ),
-    bodySmall: TextStyle(
-      fontFamily: _font,
+    bodySmall: _style(
       fontSize: 12,
       fontWeight: FontWeight.w400,
       height: 1.45,
     ),
 
-    labelLarge: TextStyle(
-      fontFamily: _font,
+    labelLarge: _style(
       fontSize: 14,
       fontWeight: FontWeight.bold,
       letterSpacing: 0.2,
     ),
-    labelMedium: TextStyle(
-      fontFamily: _font,
+    labelMedium: _style(
       fontSize: 12,
       fontWeight: FontWeight.w600,
       letterSpacing: 0.3,
     ),
-    labelSmall: TextStyle(
-      fontFamily: _font,
+    labelSmall: _style(
       fontSize: 10,
       fontWeight: FontWeight.bold,
       letterSpacing: 0.8,
