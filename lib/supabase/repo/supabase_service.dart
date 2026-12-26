@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
 import '../../models/app_enums.dart';
 import '../../models/leader_seats.dart';
@@ -344,6 +345,25 @@ class SupabaseService {
       chatReady = false;
     }
     debugPrint('Final chatReady value: $chatReady');
+
+    // After a forgotten-password reset the chat key backup may still be
+    // wrapped with the old password. A device that holds the key can fix
+    // that now, since the new password is in hand.
+    if (res.user?.userMetadata?[KeyService.rewrapPendingFlag] == true) {
+      try {
+        final fixed = await KeyService.rewrapFromLocalKey(
+          userId,
+          password.trim(),
+        );
+        if (fixed) {
+          await _supabase.auth.updateUser(
+            UserAttributes(data: {KeyService.rewrapPendingFlag: null}),
+          );
+        }
+      } catch (e) {
+        debugPrint('Chat key re-wrap after reset failed: $e');
+      }
+    }
 
     final user = res.user;
     if (user == null) throw "Sign in failed - No user returned";
@@ -4873,6 +4893,129 @@ class SupabaseService {
         .from('profiles')
         .update({'must_change_password': false})
         .eq('id', user.id);
+  }
+
+  // ============================================================
+  // Forgot password: a one-time code sent by email
+  // ============================================================
+
+  /// Set on this device once a reset code has been accepted, until the new
+  /// password is saved. Accepting the code signs the user in, so a reload or
+  /// a closed app would otherwise leave them signed in without having chosen
+  /// a password, and past the login screen's checks.
+  static const _resetPendingKey = 'klocker.password_reset_pending';
+
+  Future<void> _setResetPending(bool pending) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (pending) {
+        await prefs.setBool(_resetPendingKey, true);
+      } else {
+        await prefs.remove(_resetPendingKey);
+      }
+    } catch (e) {
+      debugPrint('Could not save reset progress: $e');
+    }
+  }
+
+  /// Call at startup, after Supabase.initialize: signs out a session left
+  /// behind by a reset that was never finished.
+  Future<void> endAbandonedPasswordReset() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(_resetPendingKey) != true) return;
+      await prefs.remove(_resetPendingKey);
+      await _supabase.auth.signOut();
+    } catch (e) {
+      debugPrint('Could not end an unfinished reset: $e');
+    }
+  }
+
+  /// Ends the short sign-in that the reset code started.
+  Future<void> endPasswordResetSession() async {
+    try {
+      await _supabase.auth.signOut();
+    } catch (e) {
+      // The local session is already gone; only the server call failed.
+      debugPrint('Sign-out after reset: $e');
+    }
+    await _setResetPending(false);
+  }
+
+  /// Step 1. Supabase emails a one-time code. The "Reset Password" email
+  /// template must show {{ .Token }}. Succeeds even when no account uses
+  /// [email], so the screen must never say whether one exists.
+  Future<void> sendPasswordResetCode(String email) async {
+    await _supabase.auth.resetPasswordForEmail(email.trim());
+  }
+
+  /// Step 2. Checks the code. On success Supabase signs the user in, which
+  /// step 3 needs in order to set the password.
+  Future<void> verifyPasswordResetCode({
+    required String email,
+    required String code,
+  }) async {
+    await _setResetPending(true);
+    try {
+      await _supabase.auth.verifyOTP(
+        email: email.trim(),
+        token: code.trim(),
+        type: OtpType.recovery,
+      );
+    } catch (_) {
+      await _setResetPending(false);
+      rethrow;
+    }
+  }
+
+  /// Step 3. Sets the new password, keeps the chat key backup usable,
+  /// clears the first-login flag and signs out again, so the user signs
+  /// in normally and passes the usual approval and billing checks.
+  ///
+  /// If the password can't be set, the session is kept so they can retry.
+  /// Once it is set, nothing after it throws: the screen must not report a
+  /// failure for a password that has in fact changed.
+  Future<void> setPasswordAfterReset(String newPassword) async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) {
+      throw Exception('Your reset has timed out. Please start again.');
+    }
+    final password = newPassword.trim();
+    if (password.length < 8) {
+      throw Exception('Your new password needs at least 8 characters.');
+    }
+
+    // The chat key backup is wrapped with the OLD password, which nobody
+    // knows any more. Flag it in the same call that changes the password,
+    // so a failed re-wrap below can be finished at a later sign-in.
+    await _supabase.auth.updateUser(
+      UserAttributes(
+        password: password,
+        data: {KeyService.rewrapPendingFlag: true},
+      ),
+    );
+
+    try {
+      final rewrapped = await KeyService.rewrapFromLocalKey(user.id, password);
+      if (rewrapped) {
+        await _supabase.auth.updateUser(
+          UserAttributes(data: {KeyService.rewrapPendingFlag: null}),
+        );
+      }
+    } catch (e) {
+      debugPrint('Chat key re-wrap after reset failed: $e');
+    }
+
+    try {
+      await _supabase
+          .from('profiles')
+          .update({'must_change_password': false})
+          .eq('id', user.id);
+    } catch (e) {
+      debugPrint('Could not clear must_change_password: $e');
+    }
+
+    await endPasswordResetSession();
   }
 
   Future<int> getMonthlyWorkedMinutes() async {

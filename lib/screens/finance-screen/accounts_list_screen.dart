@@ -50,7 +50,8 @@ class _AccountsListScreenState extends State<AccountsListScreen> {
   }
 
   // 🚀 Updated to accept the dynamic currency string for safe math parsing
-  Color _getBalanceColor(String balanceText, String currencySymbol) {
+  /// Null for a zero balance, so the text keeps the theme's own colour.
+  Color? _getBalanceColor(String balanceText, String currencySymbol) {
     final cleanedBalance = balanceText
         .replaceAll(',', '')
         .replaceAll(currencySymbol, '');
@@ -58,7 +59,7 @@ class _AccountsListScreenState extends State<AccountsListScreen> {
 
     if (balance > 0) return Colors.green.shade700;
     if (balance < 0) return Colors.red.shade700;
-    return Colors.black87;
+    return null;
   }
 
   @override
@@ -253,11 +254,7 @@ class _AccountsListScreenState extends State<AccountsListScreen> {
           const SizedBox(height: 24),
           const Text(
             "No Accounts Found",
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
-            ),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           const Text(

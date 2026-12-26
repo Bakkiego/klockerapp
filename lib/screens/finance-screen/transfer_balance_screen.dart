@@ -237,7 +237,6 @@ class _ManageTransferScreenState extends State<ManageTransferScreen> {
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.black87,
             ),
           ),
           const Text(

@@ -266,9 +266,9 @@ class ViewEmployeeScreen extends StatelessWidget {
           displayValue,
           style: TextStyle(
             fontSize: 15,
-            color: displayValue == 'Not Provided'
-                ? Colors.grey.shade400
-                : Colors.black87,
+            // null = the list tile's own subtitle colour, which follows
+            // the theme. black87 was unreadable on the dark page.
+            color: displayValue == 'Not Provided' ? Colors.grey : null,
             height: 1.3,
           ),
         ),

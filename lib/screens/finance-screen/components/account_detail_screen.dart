@@ -10,7 +10,8 @@ class AccountDetailScreen extends StatelessWidget {
   const AccountDetailScreen({super.key, required this.accountDetails});
 
   // 🚀 Updated to accept the dynamic currency string for safe math parsing
-  Color _getBalanceColor(String balanceText, String currencySymbol) {
+  /// Null for a zero balance, so the text keeps the theme's own colour.
+  Color? _getBalanceColor(String balanceText, String currencySymbol) {
     final cleanedBalance = balanceText
         .replaceAll(',', '')
         .replaceAll(currencySymbol, '');
@@ -18,7 +19,7 @@ class AccountDetailScreen extends StatelessWidget {
 
     if (balance > 0) return Colors.green.shade700;
     if (balance < 0) return Colors.red.shade700;
-    return Colors.black87;
+    return null;
   }
 
   @override

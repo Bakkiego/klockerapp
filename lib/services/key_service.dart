@@ -136,6 +136,65 @@ class KeyService {
         .eq('profile_id', userId);
   }
 
+  /// Set in the auth user's metadata by a forgotten-password reset, when
+  /// the backup below may still be wrapped with the old password. Cleared
+  /// by signInUser once a device that holds the key has wrapped it again.
+  static const rewrapPendingFlag = 'chat_key_rewrap_pending';
+
+  /// Wrap this device's private key into the backup under [newPassword].
+  ///
+  /// For a forgotten password, where the old password is unknown and
+  /// [rewrapOnPasswordChange] can't be used. Returns true when the backup
+  /// now opens with [newPassword], or when there is no backup to fix.
+  /// Returns false when this device has no key, or holds another
+  /// account's key: the stored key isn't tied to an account, so it is
+  /// checked against the profile's public key before anything is written.
+  static Future<bool> rewrapFromLocalKey(
+    String userId,
+    String newPassword,
+  ) async {
+    final supabase = Supabase.instance.client;
+    final row = await supabase
+        .from('user_backup_keys')
+        .select('profile_id')
+        .eq('profile_id', userId)
+        .maybeSingle();
+    if (row == null) return true;
+
+    final stored = await _storage.read(key: _privateKeyStorageKey);
+    if (stored == null) return false;
+    final privateBytes = base64Decode(stored);
+
+    final profile = await supabase
+        .from('profiles')
+        .select('public_key')
+        .eq('id', userId)
+        .maybeSingle();
+    final expected = profile?['public_key'] as String?;
+    final keyPair = await _kx.newKeyPairFromSeed(privateBytes);
+    final actual = base64Encode((await keyPair.extractPublicKey()).bytes);
+    if (expected == null || expected != actual) {
+      debugPrint('KeyService: local key belongs to another account');
+      return false;
+    }
+
+    final salt = List<int>.generate(16, (_) => _rand.nextInt(256));
+    final wrappingKey = await _kdf.deriveKeyFromPassword(
+      password: newPassword,
+      nonce: salt,
+    );
+    final wrapped = await _cipher.encrypt(privateBytes, secretKey: wrappingKey);
+
+    await supabase
+        .from('user_backup_keys')
+        .update({
+          'wrapped_private_key': base64Encode(wrapped.concatenation()),
+          'kdf_salt': base64Encode(salt),
+        })
+        .eq('profile_id', userId);
+    return true;
+  }
+
   static Future<SimpleKeyPair?> loadKeyPair() async {
     final stored = await _storage.read(key: _privateKeyStorageKey);
     if (stored == null) return null;

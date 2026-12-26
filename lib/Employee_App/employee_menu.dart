@@ -6,6 +6,7 @@ import 'package:klockerapp/providers/user_provider.dart';
 import 'package:klockerapp/supabase/repo/supabase_service.dart';
 import 'package:klockerapp/screens/login_screen.dart';
 import 'package:klockerapp/screens/help-screens/settings_screen.dart';
+import 'package:klockerapp/utils/widgets/theme_mode_picker.dart';
 import 'package:klockerapp/screens/help-screens/help_screen.dart';
 
 import 'package:klockerapp/screens/company-screens/ticketing_screen.dart';
@@ -170,6 +171,12 @@ class EmployeeMenu extends StatelessWidget {
                 ),
               ),
             ),
+          _menuTile(
+            context,
+            "Theme",
+            Icons.brightness_6_outlined,
+            () => showThemeModeSheet(context),
+          ),
           _menuTile(
             context,
             "Help & Support",

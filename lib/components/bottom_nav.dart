@@ -11,6 +11,7 @@ import '../Employee_App/employee_menu.dart';
 
 import 'package:provider/provider.dart';
 import 'package:klockerapp/providers/user_provider.dart';
+import 'package:klockerapp/utils/custom_theme/k_palette.dart';
 
 import '../screens/chat_dashboard.dart';
 import 'notifications_screen.dart';
@@ -267,16 +268,17 @@ class _BottomNavState extends State<BottomNav> {
               icon,
               color: isSelected
                   ? const Color(0xFF00A36C)
-                  : Colors.grey.shade400,
+                  : Theme.of(context).colorScheme.onSurfaceVariant,
               size: 22,
             ),
             const SizedBox(width: 16),
             Text(
               label,
               style: TextStyle(
+                // grey.shade300 vanished on the light page background.
                 color: isSelected
-                    ? const Color(0xFF00A36C)
-                    : Colors.grey.shade300,
+                    ? context.brandText
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                 fontSize: 14,
               ),
@@ -310,9 +312,7 @@ class _BottomNavState extends State<BottomNav> {
             IconButton(
               icon: Icon(
                 Icons.notifications_none_rounded,
-                color: Theme.of(context).brightness == Brightness.dark
-                    ? Colors.white
-                    : Colors.black87,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
               onPressed: () {
                 // TODO: Make sure you import NotificationsScreen at the top!

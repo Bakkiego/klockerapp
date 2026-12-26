@@ -5,6 +5,7 @@ import '../../../supabase/repo/supabase_service.dart';
 import 'package:klockerapp/providers/user_provider.dart';
 import 'package:currency_picker/currency_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:klockerapp/utils/widgets/theme_mode_picker.dart';
 
 class SystemSettingsScreen extends StatefulWidget {
   const SystemSettingsScreen({super.key});
@@ -222,6 +223,23 @@ class _SystemSettingsScreenState extends State<SystemSettingsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Per-device, unlike everything below it, which is company-wide.
+          Text("Appearance", style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 4),
+          Text(
+            "Theme for this device only. Other people in your company keep "
+            "their own choice.",
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Card(clipBehavior: Clip.antiAlias, child: ThemeModeOptions()),
+
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 16),
+
           const Text(
             "Branch Geofence Setup",
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),

@@ -29,6 +29,7 @@ import 'package:klockerapp/screens/finance-screen/transfer_balance_screen.dart';
 import 'package:klockerapp/screens/company-screens/company_screen.dart';
 import 'package:klockerapp/screens/company-screens/training_screen.dart';
 import 'package:klockerapp/screens/help-screens/settings_screen.dart';
+import 'package:klockerapp/utils/widgets/theme_mode_picker.dart';
 import 'package:klockerapp/screens/help-screens/help_screen.dart';
 import 'company-screens/ticketing_screen.dart';
 import 'package:klockerapp/screens/profile_settings_screen.dart';
@@ -398,6 +399,12 @@ class Menu extends StatelessWidget {
               MaterialPageRoute(builder: (context) => const SettingsScreen()),
             ),
           ),
+        // Everyone gets this one: it's a device setting, not a company one.
+        MenuItemDesign(
+          'Theme',
+          Icons.brightness_6_outlined,
+          () => showThemeModeSheet(context),
+        ),
         MenuItemDesign(
           'Help Center',
           Icons.help_outline_rounded,

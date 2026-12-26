@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:klockerapp/screens/theme_preview_screen.dart';
 import 'package:klockerapp/utils/custom_theme/k_theme.dart';
+import 'package:klockerapp/utils/custom_theme/theme_mode_controller.dart';
 import 'package:klockerapp/screens/login_screen.dart';
 import 'package:klockerapp/components/bottom_nav.dart';
 import 'package:klockerapp/supabase/supabase_config.dart';
@@ -27,6 +28,12 @@ void main() async {
     anonKey: SupabaseConfig.supabaseAnon,
   );
 
+  // A password reset left halfway must not leave this device signed in.
+  await SupabaseService().endAbandonedPasswordReset();
+
+  // Saved Light / Dark / Match device choice, read before the first frame.
+  await ThemeModeController.load();
+
   // Wrap the entire app in the Provider
   runApp(
     ChangeNotifierProvider(
@@ -38,7 +45,8 @@ void main() async {
 
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
-  static final themeMode = ValueNotifier(ThemeMode.system);
+  /// Kept for existing callers; the choice now lives in ThemeModeController.
+  static ValueNotifier<ThemeMode> get themeMode => ThemeModeController.mode;
 
   @override
   State<MyApp> createState() => _MyAppState();

@@ -10,6 +10,7 @@ import 'package:klockerapp/screens/pending_approval_screen.dart';
 import 'package:klockerapp/screens/subscription_locked_screen.dart';
 
 import 'help-screens/change_password_screen.dart';
+import 'forgot_password_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   static String id = 'login_screen';
@@ -203,6 +204,25 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  Future<void> _openForgotPassword() async {
+    final email = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            ForgotPasswordScreen(initialEmail: emailCont.text.trim()),
+      ),
+    );
+    if (email == null || !mounted) return;
+
+    emailCont.text = email;
+    passCont.clear();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Password updated. Sign in with your new password.'),
+      ),
+    );
+  }
+
   Future<void> _launchWebsite() async {
     final Uri url = Uri.parse('https://klockerapp.com');
     if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
@@ -291,7 +311,15 @@ class _LoginScreenState extends State<LoginScreen> {
                             prefixIcon: Icon(Icons.lock_outline),
                           ),
                         ),
-                        const SizedBox(height: 32),
+                        const SizedBox(height: 4),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: _isLoading ? null : _openForgotPassword,
+                            child: const Text("Forgot password?"),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
                         _isLoading
                             ? const CircularProgressIndicator()
                             : ElevatedButton(
